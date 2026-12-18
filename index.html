@@ -331,7 +331,7 @@ function rowHTML(r){
 function render(){
   const has=rows.length>0;
   $("emptyBox").classList.toggle("hide",has);$("tbl").classList.toggle("hide",!has);
-  if(!has&&API){$("emT").textContent="Chưa có danh sách khách hàng";$("emS").innerHTML=adminKey?"Kéo thả file Excel vào đây hoặc bấm <b>Nhập file Excel</b>. App đọc sheet <b>MAIN</b>.":"Quản trị viên cần nhập file Excel trước (nút <b>Quản trị</b>)."}
+  if(!has&&API){$("emT").textContent="Chưa có danh sách khách hàng";$("emS").innerHTML=adminKey?"Kéo thả file Excel vào đây hoặc bấm <b>Nhập file Excel</b>. App đọc cột <b>U</b> (SĐT), <b>S</b> (tên khách), <b>L</b> (sản phẩm), tự đánh STT.":"Quản trị viên cần nhập file Excel trước (nút <b>Quản trị</b>)."}
   $("thWho").classList.toggle("hide",!!fStaff);
   const list=filtered(),pages=Math.max(1,Math.ceil(list.length/PAGE));
   if(page>=pages)page=pages-1;
@@ -386,28 +386,32 @@ function saveCall(k,patch){
 }
 
 /* ---------- import Excel (quản trị) ---------- */
+/* Đọc trực tiếp sheet dữ liệu gốc (sheet "Data" hoặc sheet đầu tiên):
+   cột L = Sản phẩm đã mua, cột S = Tên khách hàng, cột U = SĐT. STT tự đánh. */
+const COL={d:"L",n:"S",p:"U"};
 function parseWB(buf){
   const wb=XLSX.read(buf,{type:"array"});
-  const name=wb.SheetNames.find(n=>n.trim().toUpperCase()==="MAIN");
-  if(!name)throw new Error("Không tìm thấy sheet MAIN trong file");
-  const a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:""});
-  let h=a.findIndex(r=>r.some(c=>/SĐT|SDT|ĐIỆN THOẠI/i.test(c)));if(h<0)h=0;
-  const hd=a[h].map(c=>String(c).toUpperCase());
-  const ix=(re,d)=>{const i=hd.findIndex(c=>re.test(c));return i<0?d:i};
-  const iS=ix(/STT/,0),iP=ix(/SĐT|SDT|ĐIỆN THOẠI/,1),iN=ix(/TÊN/,2),iD=ix(/SẢN PHẨM/,3);
+  const name=wb.SheetNames.find(n=>n.trim().toLowerCase()==="data")||wb.SheetNames[0];
+  const ws=wb.Sheets[name];
+  if(!ws||!ws["!ref"])throw new Error("File không có dữ liệu");
+  const rg=XLSX.utils.decode_range(ws["!ref"]);
+  const ci={};for(const k in COL)ci[k]=XLSX.utils.decode_col(COL[k]);
+  const cell=(r,c)=>{const x=ws[XLSX.utils.encode_cell({r,c})];return x?(x.w??x.v??""):""};
   const out=[];
-  a.slice(h+1).forEach(r=>{
-    let p=String(r[iP]??"").replace(/\D/g,"");if(!p||/^0+$/.test(p))return;
-    out.push({s:parseInt(r[iS])||out.length+1,p,n:String(r[iN]??"").trim(),d:String(r[iD]??"").trim()});
-  });
-  if(!out.length)throw new Error("Sheet MAIN không có dòng khách hàng hợp lệ");
+  for(let r=rg.s.r;r<=rg.e.r;r++){
+    let p=String(ws[XLSX.utils.encode_cell({r,c:ci.p})]?.v??"").replace(/\D/g,"");
+    if(p.length<9||/^0+$/.test(p))continue;           // bỏ dòng tiêu đề / dòng trống
+    if(p.length===9)p="0"+p;                            // thêm 0 trước SĐT
+    out.push({s:out.length+1,p,n:String(cell(r,ci.n)).trim(),d:String(cell(r,ci.d)).trim()});
+  }
+  if(!out.length)throw new Error(`Sheet "${name}" không có dòng nào có SĐT ở cột U`);
   return out;
 }
 async function importFile(f){
   if(!f||!adminKey)return;
   try{
     const r=parseWB(await f.arrayBuffer());
-    if(rows.length&&!window.confirm(`Nhập ${r.length} khách từ "${f.name}"? Danh sách hiện tại sẽ được thay thế (kết quả của khách trùng STT + SĐT được giữ lại).`))return;
+    if(rows.length&&!window.confirm(`Nhập ${r.length} khách từ "${f.name}"? Danh sách hiện tại sẽ được thay thế (kết quả đã gọi của khách trùng SĐT + sản phẩm được giữ lại).`))return;
     setSync("busy","Đang ghi lên Google Sheet…");
     const j=await apiPost({action:"import",adminKey,rows:r,file:f.name});
     applyAll(j,true);setSync("on","Đã đồng bộ lúc "+hhmm());

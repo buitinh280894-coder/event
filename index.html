@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy call event cụm Cẩm Sơn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* ===== CẤU HÌNH: dán URL Web App của Apps Script vào đây ===== */
+window.API_URL = "";
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5d6168,#9a9fa7);--line:light-dark(#d5d7db,#2c2f34);--acc:#ff4f00;--acc2:light-dark(#fff1ea,#3a1f12);--ok:light-dark(#127a3e,#4fd18a);--okbg:light-dark(#e3f5ea,#143222);--warn:light-dark(#a15c00,#f3b04f);--warnbg:light-dark(#fff3dc,#3a2a10);--blk:light-dark(#111214,#f4f5f6);--blkink:light-dark(#fff,#111214)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none}
+.btn.pri{background:var(--blk);color:var(--blkink);border-color:var(--blk)}
+.btn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn:disabled{opacity:.5;cursor:default}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--blk);color:var(--blkink)}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:24px}
+header h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.02em}
+header h1 b{color:var(--acc);font-weight:600}
+header p{margin:8px 0 0;opacity:.7;font-size:15px}
+.hact{display:flex;flex-wrap:wrap;gap:8px}
+header .btn{background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 30%,transparent)}
+header .btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+#sync{font-size:13px;opacity:.8;display:flex;align-items:center;gap:6px;margin-top:10px}
+#sync i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}
+#sync.on i{background:#4fd18a}#sync.err i{background:var(--acc)}
+#sync.busy i{background:#f3b04f;animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.3}}
+.admTag{display:inline-block;font-size:12px;background:var(--acc);color:#fff;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+
+.meter{background:var(--card);border-bottom:1px solid var(--line)}
+.meter .wrap{padding-top:20px;padding-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi strong{font-size:clamp(26px,4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi.a strong{color:var(--acc)}
+.track{height:14px;border-radius:7px;background:var(--line);margin-top:16px;overflow:hidden;display:flex}
+.track div{height:100%;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding-top:20px;padding-bottom:40px;align-items:start}
+@media(max-width:960px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar select,.bar input{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px}
+#fStaff{font-weight:600;flex:1 1 220px}
+#fQ{flex:2 1 200px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;border-radius:7px;padding:0 12px;min-height:36px;font-size:14px;color:var(--mute)}
+.tabs button.on{background:var(--blk);color:var(--blkink)}
+.info{font-size:14px;color:var(--mute);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px}
+tr:last-child td{border-bottom:0}
+tr.done td{background:color-mix(in srgb,var(--okbg) 55%,transparent)}
+tr.saving{opacity:.6}
+td.stt{font-variant-numeric:tabular-nums;color:var(--mute);width:56px}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ph code{font:600 15px/1 Geist,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.call{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.call svg{width:15px;height:15px}
+.dup{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--warnbg);color:var(--warn)}
+.nm{font-weight:600}
+.pd{color:var(--mute);font-size:14px}
+.who{font-size:13px;color:var(--mute);white-space:nowrap}
+.chk{width:26px;height:26px;accent-color:var(--ok);cursor:pointer}
+.fb{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;font-size:15px;width:100%;max-width:210px}
+.fb.v1{border-color:var(--ok);color:var(--ok);font-weight:600}
+.fb.v2{border-color:var(--warn);color:var(--warn);font-weight:600}
+.fb.v3{border-color:var(--acc);color:var(--acc);font-weight:600}
+.note{margin-top:6px;width:100%;max-width:210px;min-height:36px;border:1px dashed var(--line);border-radius:8px;background:none;padding:0 8px;font-size:16px}
+.at{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.empty{padding:28px 20px;text-align:center;color:var(--mute)}
+.empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:36px 20px}
+.drop.over{border-color:var(--acc);background:var(--acc2)}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;padding:14px;font-size:14px;color:var(--mute)}
+@media(max-width:700px){
+ thead{display:none}
+ table,tbody,tr,td{display:block}
+ tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:14px;border-bottom:1px solid var(--line)}
+ td{border:0;padding:0;background:none!important}
+ td.stt{grid-row:1;grid-column:1;width:auto}
+ td.c-nm{grid-row:1;grid-column:2}
+ td.c-ck{grid-row:1/3;grid-column:3;align-self:center}
+ td.c-pd,td.c-ph,td.c-who,td.c-fb{grid-column:1/-1}
+ tr.done{background:color-mix(in srgb,var(--okbg) 55%,transparent)}
+ .fb,.note{max-width:none}
+}
+
+aside .card{padding:18px}
+aside h2{font-size:18px;margin:0 0 2px;font-weight:600}
+aside .sm{font-size:13px;color:var(--mute);margin:0 0 14px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 8px;border-radius:8px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.st:hover,.st.on{background:var(--acc2)}
+.st b{font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st em{font-style:normal;font-size:14px;font-variant-numeric:tabular-nums;color:var(--acc);font-weight:600;text-align:right}
+.st em.z{color:var(--ok)}
+.st small{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.mini{grid-column:1/-1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--ok)}
+.sumrow{display:flex;justify-content:space-between;font-size:14px;padding:12px 8px 0;margin-top:8px;border-top:1px solid var(--line)}
+
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{padding:20px 20px 8px}
+.dh h3{margin:0;font-size:22px;font-weight:600}
+.dh p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.db{padding:8px 20px;max-height:58vh;overflow:auto}
+.sr{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.sr input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.sr input[type=number],.fld{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+.sr input[type=number]{text-align:right}
+.sr small{display:block;font-size:12px;color:var(--mute)}
+.sr.off{opacity:.45}
+.df{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:14px 20px 20px}
+#sumMsg{font-size:14px;font-weight:500}
+#sumMsg.bad{color:var(--acc)}
+.add{display:flex;gap:8px;padding:10px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--blk);color:var(--blkink);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Happy call event<br><b>cụm Cẩm Sơn</b></h1>
+      <p id="sub">Đang tải dữ liệu…</p>
+      <div id="sync" class="busy"><i></i><span id="syncT">Đang kết nối…</span></div>
+    </div>
+    <div class="hact">
+      <button class="btn" id="bRefresh">Làm mới</button>
+      <label class="btn acc adm hide" for="file">Nhập file Excel</label>
+      <input type="file" id="file" accept=".xlsx,.xls,.xlsm" class="hide">
+      <button class="btn adm hide" id="bSplit">Chia khách</button>
+      <button class="btn adm hide" id="bExp">Xuất kết quả</button>
+      <button class="btn" id="bAdmin">Quản trị</button>
+    </div>
+  </div>
+</header>
+
+<section class="meter">
+  <div class="wrap">
+    <div class="kpis">
+      <div class="kpi"><span id="kL1">Tổng khách hàng</span><strong id="kTot">0</strong></div>
+      <div class="kpi"><span>Đã gọi (hoàn tất)</span><strong id="kDone">0</strong></div>
+      <div class="kpi a"><span>Còn lại chưa gọi</span><strong id="kLeft">0</strong></div>
+      <div class="kpi"><span>Khách đồng ý</span><strong id="kYes">0</strong></div>
+    </div>
+    <div class="track" id="track"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</section>
+
+<main>
+ <div class="wrap">
+  <section>
+    <div class="bar">
+      <select id="fStaff" aria-label="Lọc theo nhân viên"></select>
+      <input id="fQ" type="search" placeholder="Tìm SĐT, tên khách, sản phẩm…" aria-label="Tìm kiếm">
+      <div class="tabs" id="fSt">
+        <button data-v="all" class="on">Tất cả</button>
+        <button data-v="todo">Chưa gọi</button>
+        <button data-v="done">Đã gọi</button>
+      </div>
+      <select id="fFb" aria-label="Lọc theo phản hồi">
+        <option value="">Mọi phản hồi</option>
+        <option value="1">Đồng ý</option>
+        <option value="2">Không liên lạc được</option>
+        <option value="3">Phản hồi khác</option>
+      </select>
+    </div>
+    <p class="info" id="info"></p>
+    <div class="card">
+      <div id="emptyBox" class="empty">
+        <div class="drop" id="drop"><strong id="emT">Đang tải…</strong><span id="emS"></span></div>
+      </div>
+      <table id="tbl" class="hide">
+        <thead><tr><th>STT</th><th>Số điện thoại</th><th>Tên khách hàng</th><th>Sản phẩm đã mua</th><th id="thWho">Nhân viên</th><th>Đã gọi</th><th>Phản hồi khách hàng</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+      <div class="pager hide" id="pager"><button class="btn" id="pPrev">‹ Trước</button><span id="pInfo"></span><button class="btn" id="pNext">Sau ›</button></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Ghi chú tiến độ</h2>
+      <p class="sm">Số khách còn lại chưa gọi của từng nhân viên. Bấm tên để lọc.</p>
+      <div id="staffList"></div>
+      <div class="sumrow"><span>Đã hoàn tất</span><b id="sDone">0 / 0</b></div>
+      <div class="sumrow" style="border:0;padding-top:4px"><span>Còn lại chưa gọi</span><b id="sLeft" style="color:var(--acc)">0</b></div>
+    </div>
+  </aside>
+ </div>
+</main>
+
+<dialog id="dlg">
+  <div class="dh"><h3>Chia khách cho nhân viên</h3><p>Chia theo thứ tự STT. Sửa số lượng từng người hoặc bỏ chọn người nghỉ, rồi bấm Lưu.</p></div>
+  <div class="db"><div id="srs"></div>
+    <div class="add"><input class="fld" id="newName" placeholder="Thêm nhân viên…" aria-label="Tên nhân viên mới"><button class="btn" id="bAdd">Thêm</button></div>
+  </div>
+  <div class="df"><span id="sumMsg"></span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bEven">Chia đều</button><button class="btn" id="bCancel">Huỷ</button><button class="btn pri" id="bSave">Lưu</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgAdm">
+  <form id="fAdm">
+    <div class="dh"><h3>Đăng nhập quản trị</h3><p>Nhập mã quản trị để nhập file Excel, chia khách và xuất kết quả.</p></div>
+    <div class="db"><input class="fld" id="admKey" type="password" autocomplete="off" placeholder="Mã quản trị" aria-label="Mã quản trị"></div>
+    <div class="df"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" id="bAdmCancel">Huỷ</button><button class="btn pri" id="bAdmOk">Đăng nhập</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="dlgApi">
+  <form id="fApi">
+    <div class="dh"><h3>Kết nối Google Sheet</h3><p>Dán URL Web App của Apps Script (dạng https://script.google.com/macros/s/…/exec). Tốt nhất là dán thẳng vào biến API_URL trong file index.html để mọi người dùng chung.</p></div>
+    <div class="db"><input class="fld" id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec" aria-label="URL Web App"></div>
+    <div class="df"><span></span><button class="btn pri">Kết nối</button></div>
+  </form>
+</dialog>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const FB={1:"Đồng ý",2:"Không liên lạc được",3:"Phản hồi khác"};
+const PAGE=100,POLL=30000;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SS={get(k){try{return sessionStorage.getItem(k)||""}catch(e){return""}},set(k,v){try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}}};
+
+let API=(window.API_URL||"").trim()||LS.get("hc_api","");
+let rows=[],byKey={},staff=[],dupc={},adminKey=SS.get("hc_adm");
+let fStaff=LS.get("hc_staff",""),fSt="all",page=0,dlgStaff=[],pending=0,lastLoad=0;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+function setSync(cls,t){$("sync").className=cls;$("syncT").textContent=t}
+function hhmm(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+
+/* ---------- API ---------- */
+async function apiGet(){
+  const r=await fetch(API+(API.includes("?")?"&":"?")+"action=all&_="+Date.now());
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"Lỗi máy chủ");return j;
+}
+async function apiPost(body){
+  const r=await fetch(API,{method:"POST",body:JSON.stringify(body)}); // text/plain → không bị CORS preflight
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"Lỗi máy chủ");return j;
+}
+
+/* ---------- load ---------- */
+function applyAll(j,force){
+  const old=byKey;
+  rows=(j.rows||[]).slice().sort((a,b)=>a.s-b.s);
+  // giữ trạng thái đang lưu dở trên máy này
+  rows.forEach(r=>{const o=old[r.k];if(o&&o._busy)Object.assign(r,{c:o.c,f:o.f,t:o.t,_busy:true})});
+  byKey={};rows.forEach(r=>byKey[r.k]=r);
+  staff=j.staff||[];
+  dupc={};rows.forEach(x=>dupc[x.p]=(dupc[x.p]||0)+1);
+  $("sub").textContent=rows.length?((j.file?j.file+" · ":"")+rows.length+" khách hàng"+(j.importedAt?" · nhập lúc "+j.importedAt:"")):"Chưa có dữ liệu";
+  fillStaffSelect();
+  const focus=document.activeElement&&$("tb").contains(document.activeElement);
+  if(force||!focus)render();else{rows.forEach(r=>patchRow(r.k));stats()}
+}
+async function load(force){
+  if(!API){showApiDlg();return}
+  setSync("busy","Đang tải…");
+  try{
+    const j=await apiGet();applyAll(j,force);lastLoad=Date.now();
+    setSync("on","Đã đồng bộ lúc "+hhmm()+" · tự làm mới mỗi 30 giây");
+  }catch(e){
+    setSync("err","Không kết nối được Google Sheet");
+    if(!rows.length){$("emT").textContent="Không tải được dữ liệu";$("emS").textContent="Kiểm tra URL Web App và quyền truy cập (Anyone). Chi tiết: "+(e.message||e)}
+  }
+}
+
+/* ---------- filter / render ---------- */
+function fillStaffSelect(){
+  const sel=$("fStaff"),names=staff.filter(s=>s.on).map(s=>s.n);
+  const un=rows.some(r=>!r.o);
+  if(fStaff&&fStaff!=="__none"&&!names.includes(fStaff))fStaff="";
+  if(fStaff==="__none"&&!un)fStaff="";
+  sel.innerHTML='<option value="">-- Tất cả nhân viên --</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")+(un?'<option value="__none">(Chưa phân công)</option>':"");
+  sel.value=fStaff;
+}
+const inScope=r=>!fStaff||(fStaff==="__none"?!r.o:r.o===fStaff);
+function filtered(){
+  const q=$("fQ").value.trim().toLowerCase(),qd=q.replace(/\s/g,""),fb=$("fFb").value;
+  return rows.filter(r=>{
+    if(!inScope(r))return false;
+    if(fSt==="todo"&&r.c)return false;
+    if(fSt==="done"&&!r.c)return false;
+    if(fb&&String(r.f||"")!==fb)return false;
+    if(q&&!((qd&&r.p.includes(qd))||r.n.toLowerCase().includes(q)||r.d.toLowerCase().includes(q)||String(r.s)===q))return false;
+    return true;
+  });
+}
+const PHONE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>';
+function rowHTML(r){
+  const f=String(r.f||"");
+  const fp=r.p.replace(/(\d{4})(\d{3})(\d+)/,"$1 $2 $3");
+  return `<tr data-k="${esc(r.k)}" class="${r.c?"done":""}${r._busy?" saving":""}">
+  <td class="stt">${esc(r.s)}</td>
+  <td class="c-ph"><div class="ph"><code>${esc(fp)}</code><a class="call" href="tel:${esc(r.p)}">${PHONE}Gọi</a>${dupc[r.p]>1?`<span class="dup">Trùng SĐT ×${dupc[r.p]}</span>`:""}</div></td>
+  <td class="c-nm"><div class="nm">${esc(r.n||"(không tên)")}</div></td>
+  <td class="c-pd pd">${esc(r.d)}</td>
+  <td class="c-who who${fStaff?" hide":""}">${esc(r.o||"Chưa phân công")}</td>
+  <td class="c-ck"><input type="checkbox" class="chk" data-a="chk" aria-label="Đã gọi" ${r.c?"checked":""}></td>
+  <td class="c-fb"><select class="fb ${f?"v"+f:""}" data-a="fb" aria-label="Phản hồi khách hàng"><option value="">— Chọn phản hồi —</option>${[1,2,3].map(i=>`<option value="${i}" ${f===String(i)?"selected":""}>${FB[i]}</option>`).join("")}</select><input class="note ${f==="3"?"":"hide"}" data-a="note" placeholder="Nội dung phản hồi…" value="${esc(r.t||"")}" aria-label="Nội dung phản hồi khác"><small class="at">${r.at?"Cập nhật "+esc(r.at):""}</small></td>
+  </tr>`;
+}
+function render(){
+  const has=rows.length>0;
+  $("emptyBox").classList.toggle("hide",has);$("tbl").classList.toggle("hide",!has);
+  if(!has&&API){$("emT").textContent="Chưa có danh sách khách hàng";$("emS").innerHTML=adminKey?"Kéo thả file Excel vào đây hoặc bấm <b>Nhập file Excel</b>. App đọc sheet <b>MAIN</b>.":"Quản trị viên cần nhập file Excel trước (nút <b>Quản trị</b>)."}
+  $("thWho").classList.toggle("hide",!!fStaff);
+  const list=filtered(),pages=Math.max(1,Math.ceil(list.length/PAGE));
+  if(page>=pages)page=pages-1;
+  $("tb").innerHTML=list.slice(page*PAGE,page*PAGE+PAGE).map(rowHTML).join("");
+  $("pager").classList.toggle("hide",pages<2);
+  $("pInfo").textContent=`Trang ${page+1}/${pages}`;
+  if(has){
+    const mine=rows.filter(inScope),lbl=fStaff==="__none"?"Chưa phân công":fStaff||"Tất cả nhân viên";
+    const rng=fStaff&&fStaff!=="__none"&&mine.length?` · STT ${mine[0].s}–${mine[mine.length-1].s}`:"";
+    $("info").textContent=`${lbl}: hiển thị ${list.length} / ${mine.length} khách${rng}`;
+  }else $("info").textContent="";
+  stats();
+}
+function stats(){
+  const scope=rows.filter(inScope),cnt={done:0,y:0,n:0,o:0};
+  scope.forEach(r=>{if(r.c){cnt.done++;if(r.f==1)cnt.y++;else if(r.f==2)cnt.n++;else cnt.o++}});
+  const t=scope.length,p=v=>t?v/t*100:0;
+  $("kL1").textContent=fStaff?"Khách của "+(fStaff==="__none"?"nhóm chưa phân":fStaff):"Tổng khách hàng";
+  $("kTot").textContent=t;$("kDone").textContent=cnt.done;$("kLeft").textContent=t-cnt.done;$("kYes").textContent=cnt.y;
+  const segs=[["var(--ok)",cnt.y,"Đồng ý"],["var(--warn)",cnt.n,"Không liên lạc được"],["var(--acc)",cnt.o,"Phản hồi khác / chưa chọn"]];
+  $("track").innerHTML=segs.map(s=>`<div style="width:${p(s[1])}%;background:${s[0]}"></div>`).join("");
+  $("legend").innerHTML=segs.map(s=>`<span><i style="background:${s[0]}"></i>${s[2]}: <b>${s[1]}</b></span>`).join("")+`<span>Hoàn tất <b>${Math.round(p(cnt.done))}%</b></span>`;
+  const on=staff.filter(s=>s.on),agg={};on.forEach(s=>agg[s.n]={a:0,d:0});
+  let un=0,und=0,ad=0;
+  rows.forEach(r=>{if(r.c)ad++;if(r.o&&agg[r.o]){agg[r.o].a++;if(r.c)agg[r.o].d++}else{un++;if(r.c)und++}});
+  let h=on.map(s=>{const g=agg[s.n],l=g.a-g.d;return `<button class="st ${fStaff===s.n?"on":""}" data-n="${esc(s.n)}"><b>${esc(s.n)}</b><em class="${l?"":"z"}">${g.a?(l?"Còn "+l:"Xong"):"—"}</em><span class="mini"><i style="width:${g.a?g.d/g.a*100:0}%"></i></span><small>Đã gọi ${g.d}/${g.a}</small></button>`}).join("");
+  if(un)h+=`<button class="st ${fStaff==="__none"?"on":""}" data-n="__none"><b>Chưa phân công</b><em>Còn ${un-und}</em><small>Đã gọi ${und}/${un}</small></button>`;
+  $("staffList").innerHTML=h||'<p class="sm">Chưa có dữ liệu.</p>';
+  $("sDone").textContent=ad+" / "+rows.length;$("sLeft").textContent=rows.length-ad;
+}
+function patchRow(k){
+  const tr=document.querySelector(`tr[data-k="${CSS.escape(k)}"]`),r=byKey[k];if(!tr||!r)return;
+  const f=String(r.f||"");
+  tr.classList.toggle("done",!!r.c);tr.classList.toggle("saving",!!r._busy);
+  const ck=tr.querySelector("[data-a=chk]");if(ck)ck.checked=!!r.c;
+  const s=tr.querySelector("[data-a=fb]");if(s&&document.activeElement!==s){s.value=f;s.className="fb "+(f?"v"+f:"")}
+  const n=tr.querySelector("[data-a=note]");if(n){n.classList.toggle("hide",f!=="3");if(document.activeElement!==n)n.value=r.t||""}
+  const a=tr.querySelector(".at");if(a)a.textContent=r.at?"Cập nhật "+r.at:"";
+}
+
+/* ---------- lưu kết quả gọi ---------- */
+const queue={};
+function saveCall(k,patch){
+  const r=byKey[k];if(!r)return;
+  const prev={c:r.c,f:r.f,t:r.t};
+  Object.assign(r,patch,{_busy:true});patchRow(k);stats();
+  pending++;setSync("busy","Đang lưu…");
+  queue[k]=(queue[k]||Promise.resolve()).then(()=>apiPost({action:"save",k,...patch}))
+    .then(j=>{Object.assign(r,j.rec,{_busy:false});setSync("on","Đã lưu lúc "+hhmm())})
+    .catch(e=>{Object.assign(r,prev,{_busy:false});setSync("err","Lưu thất bại");toast("Không lưu được: "+(e.message||e))})
+    .finally(()=>{pending--;patchRow(k);stats();if(fSt!=="all"&&!pending)render()});
+}
+
+/* ---------- import Excel (quản trị) ---------- */
+function parseWB(buf){
+  const wb=XLSX.read(buf,{type:"array"});
+  const name=wb.SheetNames.find(n=>n.trim().toUpperCase()==="MAIN");
+  if(!name)throw new Error("Không tìm thấy sheet MAIN trong file");
+  const a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:""});
+  let h=a.findIndex(r=>r.some(c=>/SĐT|SDT|ĐIỆN THOẠI/i.test(c)));if(h<0)h=0;
+  const hd=a[h].map(c=>String(c).toUpperCase());
+  const ix=(re,d)=>{const i=hd.findIndex(c=>re.test(c));return i<0?d:i};
+  const iS=ix(/STT/,0),iP=ix(/SĐT|SDT|ĐIỆN THOẠI/,1),iN=ix(/TÊN/,2),iD=ix(/SẢN PHẨM/,3);
+  const out=[];
+  a.slice(h+1).forEach(r=>{
+    let p=String(r[iP]??"").replace(/\D/g,"");if(!p||/^0+$/.test(p))return;
+    out.push({s:parseInt(r[iS])||out.length+1,p,n:String(r[iN]??"").trim(),d:String(r[iD]??"").trim()});
+  });
+  if(!out.length)throw new Error("Sheet MAIN không có dòng khách hàng hợp lệ");
+  return out;
+}
+async function importFile(f){
+  if(!f||!adminKey)return;
+  try{
+    const r=parseWB(await f.arrayBuffer());
+    if(rows.length&&!window.confirm(`Nhập ${r.length} khách từ "${f.name}"? Danh sách hiện tại sẽ được thay thế (kết quả của khách trùng STT + SĐT được giữ lại).`))return;
+    setSync("busy","Đang ghi lên Google Sheet…");
+    const j=await apiPost({action:"import",adminKey,rows:r,file:f.name});
+    applyAll(j,true);setSync("on","Đã đồng bộ lúc "+hhmm());
+    toast("Đã nhập "+j.rows.length+" khách hàng");
+  }catch(e){setSync("err","Nhập file thất bại");toast(e.message||"Không đọc được file")}
+  $("file").value="";
+}
+
+/* ---------- quản trị ---------- */
+function setAdmin(on){
+  document.querySelectorAll(".adm").forEach(e=>e.classList.toggle("hide",!on));
+  $("bAdmin").textContent=on?"Thoát quản trị":"Quản trị";
+  $("sub").querySelector(".admTag")?.remove();
+  if(on){const t=document.createElement("span");t.className="admTag";t.textContent="Quản trị";$("sub").append(t)}
+  render();
+}
+$("bAdmin").onclick=()=>{if(adminKey){adminKey="";SS.set("hc_adm","");setAdmin(false);return}$("admKey").value="";$("dlgAdm").showModal();$("admKey").focus()};
+$("bAdmCancel").onclick=()=>$("dlgAdm").close();
+$("fAdm").addEventListener("submit",async e=>{
+  e.preventDefault();const k=$("admKey").value.trim();if(!k)return;
+  $("bAdmOk").disabled=true;
+  try{await apiPost({action:"checkAdmin",adminKey:k});adminKey=k;SS.set("hc_adm",k);$("dlgAdm").close();setAdmin(true);toast("Đã vào chế độ quản trị")}
+  catch(err){toast(err.message||"Sai mã quản trị")}
+  $("bAdmOk").disabled=false;
+});
+
+/* ---------- chia khách ---------- */
+function evenStaff(list,total){const on=list.filter(s=>s.on).length||1,b=Math.floor(total/on);let rem=total-b*on;return list.map(s=>({...s,c:s.on?b+(rem-->0?1:0):0}))}
+function drawDlg(){
+  $("srs").innerHTML=dlgStaff.map((s,i)=>`<div class="sr ${s.on?"":"off"}"><input type="checkbox" data-i="${i}" data-a="on" ${s.on?"checked":""} aria-label="Tham gia"><div><b>${esc(s.n)}</b><small id="rg${i}"></small></div><input type="number" min="0" step="1" data-i="${i}" data-a="c" value="${s.c|0}" ${s.on?"":"disabled"} aria-label="Số khách"></div>`).join("");
+  sumDlg();
+}
+function sumDlg(){
+  const t=rows.length;let sum=0,at=0;
+  dlgStaff.forEach((s,i)=>{const c=s.on?(s.c|0):0,e=$("rg"+i);if(e)e.textContent=c&&at<t?`STT ${rows[at].s} – ${rows[Math.min(at+c,t)-1].s}`:(s.on?"0 khách":"Không tham gia");at+=c;sum+=c});
+  const m=$("sumMsg");m.textContent=`Đã chia ${sum} / ${t} khách`+(sum<t?` · thiếu ${t-sum}`:sum>t?` · dư ${sum-t}`:" ✓");m.className=sum===t?"":"bad";
+}
+$("bSplit").onclick=()=>{dlgStaff=staff.map(s=>({...s}));drawDlg();$("dlg").showModal()};
+$("srs").addEventListener("input",e=>{if(e.target.dataset.a==="c"){dlgStaff[+e.target.dataset.i].c=Math.max(0,parseInt(e.target.value)||0);sumDlg()}});
+$("srs").addEventListener("change",e=>{if(e.target.dataset.a==="on"){const i=+e.target.dataset.i;dlgStaff[i].on=e.target.checked;if(!e.target.checked)dlgStaff[i].c=0;drawDlg()}});
+$("bEven").onclick=()=>{dlgStaff=evenStaff(dlgStaff,rows.length);drawDlg()};
+$("bAdd").onclick=()=>{const n=$("newName").value.trim();if(!n||dlgStaff.some(s=>s.n===n))return;dlgStaff.push({n,on:true,c:0});$("newName").value="";drawDlg()};
+$("bCancel").onclick=()=>$("dlg").close();
+$("bSave").onclick=async()=>{
+  $("bSave").disabled=true;setSync("busy","Đang lưu cách chia…");
+  try{const j=await apiPost({action:"assign",adminKey,staff:dlgStaff});$("dlg").close();applyAll(j,true);setSync("on","Đã đồng bộ lúc "+hhmm());toast("Đã lưu cách chia")}
+  catch(e){setSync("err","Lưu cách chia thất bại");toast(e.message||"Lỗi")}
+  $("bSave").disabled=false;
+};
+
+/* ---------- xuất Excel ---------- */
+$("bExp").onclick=()=>{
+  const d=rows.map(r=>({"STT":r.s,"SĐT":r.p,"Tên khách hàng":r.n,"Sản phẩm đã mua":r.d,"Nhân viên":r.o,"Đã gọi":r.c?"x":"","Phản hồi":FB[r.f]||"","Ghi chú":r.t||"","Cập nhật lúc":r.at||""}));
+  const st=staff.filter(s=>s.on).map(s=>{const m=rows.filter(r=>r.o===s.n),dn=m.filter(r=>r.c);return{"Nhân viên":s.n,"Số khách":m.length,"Đã gọi":dn.length,"Còn lại":m.length-dn.length,"Đồng ý":dn.filter(r=>r.f==1).length,"Không liên lạc được":dn.filter(r=>r.f==2).length,"Phản hồi khác":dn.filter(r=>r.f==3).length}});
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),"KET_QUA");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(st),"TONG_HOP");
+  const n=new Date();XLSX.writeFile(wb,`HappyCall_CamSon_${n.getDate()}-${n.getMonth()+1}-${n.getFullYear()}.xlsx`);
+};
+
+/* ---------- events ---------- */
+$("file").addEventListener("change",e=>importFile(e.target.files[0]));
+const dz=$("drop");
+["dragenter","dragover"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(adminKey)dz.classList.add("over")}));
+["dragleave","drop"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("over")}));
+document.addEventListener("drop",e=>{if(adminKey)importFile(e.dataTransfer.files[0])});
+$("bRefresh").onclick=()=>load(true);
+$("fStaff").addEventListener("change",e=>{fStaff=e.target.value;LS.set("hc_staff",fStaff);page=0;render()});
+$("fQ").addEventListener("input",()=>{page=0;render()});
+$("fFb").addEventListener("change",()=>{page=0;render()});
+$("fSt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fSt=b.dataset.v;[...$("fSt").children].forEach(x=>x.classList.toggle("on",x===b));page=0;render()});
+$("pPrev").onclick=()=>{if(page>0){page--;render();scrollTo({top:$("tbl").getBoundingClientRect().top+scrollY-20})}};
+$("pNext").onclick=()=>{page++;render();scrollTo({top:$("tbl").getBoundingClientRect().top+scrollY-20})};
+$("staffList").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;fStaff=fStaff===b.dataset.n?"":b.dataset.n;LS.set("hc_staff",fStaff);$("fStaff").value=fStaff;page=0;render();if(innerWidth<960)scrollTo({top:$("fStaff").getBoundingClientRect().top+scrollY-12,behavior:"smooth"})});
+$("tb").addEventListener("change",e=>{
+  const a=e.target.dataset.a,k=e.target.closest("tr")?.dataset.k;if(!k)return;
+  if(a==="chk")saveCall(k,{c:e.target.checked});
+  if(a==="fb"){const f=+e.target.value||0;saveCall(k,f?{f,c:true}:{f:0})}
+  if(a==="note")saveCall(k,{t:e.target.value.slice(0,300)});
+});
+
+/* ---------- cấu hình URL ---------- */
+function showApiDlg(){setSync("err","Chưa cấu hình Google Sheet");$("emT").textContent="Chưa kết nối Google Sheet";$("emS").textContent="Dán URL Web App vào biến API_URL trong index.html.";$("apiUrl").value=API;$("dlgApi").showModal()}
+$("fApi").addEventListener("submit",e=>{e.preventDefault();const u=$("apiUrl").value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){toast("URL phải bắt đầu bằng https://script.google.com/");return}API=u;LS.set("hc_api",u);$("dlgApi").close();load(true)});
+
+/* ---------- start ---------- */
+setAdmin(!!adminKey);
+load(true);
+setInterval(()=>{if(!document.hidden&&!pending&&API)load(false)},POLL);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&API&&Date.now()-lastLoad>10000&&!pending)load(false)});
+}
+</script>
+</body>
+</html>
